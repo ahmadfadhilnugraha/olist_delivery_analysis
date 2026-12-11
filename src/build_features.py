@@ -23,6 +23,25 @@ items AS (
          ARG_MIN(oi.seller_id, oi.order_item_id) AS main_seller_id
   FROM order_items oi LEFT JOIN products p USING (product_id)
   GROUP BY oi.order_id
+),
+seller_orders AS (
+  SELECT DISTINCT oi.seller_id, o.order_id, o.order_purchase_timestamp,
+         o.order_delivered_customer_date,
+         (o.order_delivered_customer_date > o.order_estimated_delivery_date)::INT AS late,
+         date_diff('hour', o.order_purchase_timestamp, o.order_delivered_carrier_date) / 24.0 AS handoff_days
+  FROM order_items oi JOIN orders o USING (order_id)
+  WHERE o.order_status = 'delivered' AND o.order_delivered_customer_date IS NOT NULL
+),
+seller_history AS (
+  SELECT cur.order_id,
+         COUNT(prev.order_id) AS seller_prev_orders,
+         AVG(prev.late) AS seller_prev_late_rate,
+         AVG(prev.handoff_days) AS seller_prev_handoff_days
+  FROM seller_orders cur
+  LEFT JOIN seller_orders prev
+    ON prev.seller_id = cur.seller_id
+   AND prev.order_delivered_customer_date < cur.order_purchase_timestamp
+  GROUP BY cur.order_id
 )
 SELECT
   o.order_id,
@@ -41,6 +60,7 @@ SELECT
       pow(sin(radians(gs.lat - gc.lat) / 2), 2) +
       cos(radians(gc.lat)) * cos(radians(gs.lat)) *
       pow(sin(radians(gs.lng - gc.lng) / 2), 2))) AS distance_km,
+  sh.seller_prev_orders, sh.seller_prev_late_rate, sh.seller_prev_handoff_days,
   (o.order_delivered_customer_date > o.order_estimated_delivery_date)::INT AS is_late
 FROM orders o
 JOIN customers c USING (customer_id)
@@ -48,6 +68,7 @@ JOIN items i USING (order_id)
 JOIN sellers s ON s.seller_id = i.main_seller_id
 LEFT JOIN geo gc ON gc.zip = c.customer_zip_code_prefix
 LEFT JOIN geo gs ON gs.zip = s.seller_zip_code_prefix
+LEFT JOIN seller_history sh ON sh.order_id = o.order_id
 WHERE o.order_status = 'delivered' AND o.order_delivered_customer_date IS NOT NULL
 """)
 
