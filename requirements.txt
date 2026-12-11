@@ -1,0 +1,6 @@
+pandas
+duckdb
+jupyter
+matplotlib
+seaborn
+scikit-learn
