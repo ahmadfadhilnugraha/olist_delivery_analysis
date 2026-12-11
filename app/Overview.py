@@ -38,7 +38,7 @@ with left:
                  hover_data=["orders", "late_orders"],
                  labels={"late_rate": "Late rate", "customer_state": ""})
     fig.add_vline(x=late_rate, line_dash="dash", line_color="gray",
-                  annotation_text="Average")
+                  annotation_text="Average", annotation_position="bottom right")
     fig.update_xaxes(tickformat=".0%")
     st.plotly_chart(fig)
 
@@ -46,6 +46,8 @@ with right:
     st.subheader("Late rate by month")
     fig = px.line(month, x="month", y="late_rate", markers=True, hover_data=["orders"],
                   labels={"late_rate": "Late rate", "month": ""})
-    fig.update_yaxes(tickformat=".0%")
+    fig.add_annotation(x="2017-11-01", y=0.143, text="Black Friday peak", ay=-35)
+    fig.add_annotation(x="2018-03-01", y=0.214, text="Feb–Mar 2018 disruption", ay=-35)
+    fig.update_yaxes(tickformat=".0%", range=[0, 0.26])
     st.plotly_chart(fig)
     st.caption("Months with fewer than 500 orders are excluded to avoid misleading spikes.")
