@@ -35,10 +35,11 @@ st.caption("Aug 2018 is the last month in the dataset, so some slow orders may n
 st.subheader("Slow doesn't mean late")
 s = state[state.orders >= 500]
 fig = px.scatter(s, x="actual_days", y="late_rate", size="orders", text="customer_state",
-                 hover_data=["orders", "promised_days"],
+                 size_max=50, hover_data=["orders", "promised_days"],
                  labels={"actual_days": "Average delivery time (days)", "late_rate": "Late rate"})
 fig.update_traces(textposition="top center")
 fig.update_yaxes(tickformat=".0%")
+fig.update_layout(legend=dict(orientation="h", y=1.1, x=0))
 st.plotly_chart(fig)
 st.markdown("Each bubble is a state, sized by order volume. **Rio de Janeiro (RJ)** stands out: "
             "average delivery time is unremarkable, yet its late rate is more than double São "

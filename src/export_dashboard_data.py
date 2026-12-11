@@ -29,3 +29,15 @@ queries = {
 for name, q in queries.items():
     con.sql(BASE + q).df().to_csv(f"app/data/{name}.csv", index=False)
     print(f"Saved app/data/{name}.csv")
+
+con.sql("""
+SELECT seller_state, customer_state, COUNT(*) AS orders,
+       MEDIAN(distance_km) AS distance_km, MEDIAN(promised_days) AS promised_days
+FROM features GROUP BY 1, 2
+""").df().to_csv("app/data/routes.csv", index=False)
+print("Saved app/data/routes.csv")
+
+num = con.sql("""SELECT n_items, total_price, total_freight, total_weight_g,
+                        total_volume_cm3, promised_days FROM features""").df()
+num.quantile([0.01, 0.99]).T.rename(columns={0.01: "lo", 0.99: "hi"}).to_csv("app/data/ranges.csv")
+print("Saved app/data/ranges.csv")

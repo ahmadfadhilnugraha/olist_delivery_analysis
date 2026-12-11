@@ -3,6 +3,6 @@ duckdb
 jupyter
 matplotlib
 seaborn
-scikit-learn
+scikit-learn==1.10.0
 streamlit
 plotly
